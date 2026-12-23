@@ -1,0 +1,28 @@
+name: Assemble signed Mac alpha
+on:
+  push:
+    branches: [publish-mac-1]
+    paths: [packages/ready]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify release files and upload to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat packages/setup-* > Shattered-Nexus-Mac.zip
+          cat packages/game-* > game.pck
+          cp packages/channel.txt .
+          sha256sum -c <<'DIGESTS'
+          27a6037ccaf6789d0f21b49a1e049ddc41276509a23ed7a870d094df0e853f8c  Shattered-Nexus-Mac.zip
+          abd1caa34ea380f8a4c9f10bd69db56c7c33834f993386af255c81c0ca88a334  game.pck
+          b352a3f06a1b8be383c1bb555d4fa366154b064c4cb88fb9c24deadea0f6457f  channel.txt
+          DIGESTS
+          gh release upload build-1 Shattered-Nexus-Mac.zip game.pck channel.txt
