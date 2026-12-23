@@ -1,0 +1,25 @@
+name: Stage verified launcher
+on:
+  push:
+    branches: [publish-mac-2]
+    paths: ['packages/mac.txt']
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and stage launcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum -c <<'SHA'
+          c468a44fb25b6c1a99ef0d898528f2f82e2ebd312fc48ee50d837d604beec914  mac.txt
+          50a8ba19c48bcb01df0ddd063c65c0ea6ce0c74565735f0b6c9120b77d8bc5ce  channel.txt
+          ae0f700175cb9fd1e64a68576d5dbe3e07bdc4ff36c75fcb874791cb9fc24709  Shattered-Nexus-Mac.zip
+          SHA
+          gh release upload build-2 mac.txt channel.txt Shattered-Nexus-Mac.zip
