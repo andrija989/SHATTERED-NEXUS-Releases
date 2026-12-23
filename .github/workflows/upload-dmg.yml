@@ -1,0 +1,19 @@
+name: Publish verified disk image
+on:
+  push:
+    branches: [publish-dmg-2]
+    paths: [Nexus-Launcher.dmg]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '3c994ea3e4116ea0e6645f37f9c534bc7c379e6e89fbd0b053de4e0c85f137eb  Nexus-Launcher.dmg' | sha256sum -c -
+          gh release upload build-2 Nexus-Launcher.dmg
